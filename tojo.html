@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Commandes - Liste des Produits</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px 0;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            text-align: center;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .products-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .products-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .products-list {
+            list-style-type: none;
+        }
+        
+        .product-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .product-item:hover {
+            background: #e8f4fc;
+            transform: translateY(-2px);
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .product-item.selected {
+            background: #3498db;
+            color: white;
+        }
+        
+        .product-item.selected .product-code {
+            background: white;
+            color: #3498db;
+        }
+        
+        .product-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .product-code {
+            background: #3498db;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+        
+        .product-details {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+            border: 1px solid #eaeaea;
+            display: none;
+        }
+        
+        .detail-group {
+            margin-bottom: 15px;
+        }
+        
+        .detail-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #2c3e50;
+        }
+        
+        .detail-select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .dimensions-group {
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #eaeaea;
+            margin-top: 10px;
+        }
+        
+        .dimensions-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 10px;
+        }
+        
+        .dimension-input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .add-dimension-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .add-dimension-btn:hover {
+            background: #219a52;
+        }
+        
+        .dimensions-list {
+            margin-top: 10px;
+        }
+        
+        .dimension-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        
+        .remove-dimension {
+            color: #e74c3c;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .longueur-group {
+            background: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #eaeaea;
+            margin-top: 10px;
+        }
+        
+        .longueur-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+        }
+        
+        .order-section {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .order-section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        select:focus, input:focus, textarea:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+        }
+        
+        .btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .selected-product {
+            background: #e8f4fc;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .recent-orders {
+            margin-top: 40px;
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .recent-orders h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        .order-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid #2ecc71;
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .order-id {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .order-date {
+            color: #7f8c8d;
+        }
+        
+        .order-details {
+            color: #555;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .dimensions-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .longueur-inputs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Gestion des Commandes</h1>
+            <p>Interface pour créer de nouvelles commandes et consulter les produits disponibles</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="products-section">
+                <h2>Liste des Produits</h2>
+                <ul class="products-list">
+                    <!-- Fenêtre -->
+                    <li class="product-item" data-product="Fenêtre" data-code="PROD-001">
+                        <span class="product-name">Fenêtre</span>
+                        <span class="product-code">PROD-001</span>
+                    </li>
+                    <div id="fenetreDetails" class="product-details">
+                        <h4>Détails de la Fenêtre</h4>
+                        <div class="detail-group">
+                            <div class="detail-label">Type de Fenêtre</div>
+                            <select id="windowType" class="detail-select">
+                                <option value="">Sélectionnez un type</option>
+                                <option value="coulissante">Fenêtre Coulissante</option>
+                                <option value="ouvrante">Fenêtre Ouvrante</option>
+                            </select>
+                        </div>
+                        
+                        <div id="coulissanteDetails" class="detail-group" style="display: none;">
+                            <div class="detail-label">Type de Fenêtre Coulissante</div>
+                            <select id="coulissanteType" class="detail-select">
+                                <option value="">Sélectionnez un type</option>
+                                <option value="promotion">Promotion</option>
+                                <option value="2em-choix">2ème Choix</option>
+                                <option value="1er-choix">1er Choix</option>
+                            </select>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Couleur</div>
+                                <select id="coulissanteCouleur" class="detail-select">
+                                    <option value="">Sélectionnez une couleur</option>
+                                    <option value="blanc">Blanc</option>
+                                    <option value="noir">Noir</option>
+                                    <option value="marron">Marron</option>
+                                    <option value="gris-clair">Gris clair</option>
+                                    <option value="gris-fonce">Gris foncé</option>
+                                </select>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Type de Vitre</div>
+                                <select id="coulissanteVitre" class="detail-select">
+                                    <option value="">Sélectionnez un type de vitre</option>
+                                    <option value="vitre-claire">Vitre Claire</option>
+                                    <option value="vitre-antelio">Vitre Antelio</option>
+                                    <option value="vitre-fumee">Vitre Fumée</option>
+                                    <option value="vitre-cathedrale">Vitre Cathédrale</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Section Dimensions -->
+                            <div class="dimensions-group">
+                                <div class="detail-label">Dimensions (H x L)</div>
+                                <div class="dimensions-inputs">
+                                    <div>
+                                        <div class="detail-label">Hauteur (H)</div>
+                                        <input type="number" id="fenetreDimensionH" class="dimension-input" placeholder="cm" min="1">
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Largeur (L)</div>
+                                        <input type="number" id="fenetreDimensionL" class="dimension-input" placeholder="cm" min="1">
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Quantité</div>
+                                        <input type="number" id="fenetreDimensionQty" class="dimension-input" value="1" min="1">
+                                    </div>
+                                    <button type="button" class="add-dimension-btn" id="addFenetreDimension">Ajouter</button>
+                                </div>
+                                <div class="dimensions-list" id="fenetreDimensionsList"></div>
+                            </div>
+                        </div>
+                        
+                        <div id="ouvranteDetails" class="detail-group" style="display: none;">
+                            <div class="detail-label">Type de Fenêtre Ouvrante</div>
+                            <select id="ouvranteType" class="detail-select">
+                                <option value="">Sélectionnez un type</option>
+                                <option value="t45">T45</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Porte -->
+                    <li class="product-item" data-product="Porte" data-code="PROD-002">
+                        <span class="product-name">Porte</span>
+                        <span class="product-code">PROD-002</span>
+                    </li>
+                    <div id="porteDetails" class="product-details">
+                        <h4>Détails de la Porte</h4>
+                        <div class="detail-group">
+                            <div class="detail-label">Type de Porte</div>
+                            <select id="porteType" class="detail-select">
+                                <option value="">Sélectionnez un type</option>
+                                <option value="coulissante">Porte Coulissante</option>
+                                <option value="ouvrante">Porte Ouvrante</option>
+                            </select>
+                        </div>
+                        
+                        <div id="porteOuvranteDetails" class="detail-group" style="display: none;">
+                            <div class="detail-group">
+                                <div class="detail-label">Nombre de Vantaux</div>
+                                <select id="porteVantaux" class="detail-select">
+                                    <option value="">Sélectionnez</option>
+                                    <option value="1">1 Vantail</option>
+                                    <option value="2">2 Vantaux</option>
+                                    <option value="3">3 Vantaux</option>
+                                </select>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Forme de Porte</div>
+                                <select id="porteForme" class="detail-select">
+                                    <option value="">Sélectionnez</option>
+                                    <option value="plein-vitre">Plein Vitre</option>
+                                    <option value="demi-vitre">Demi Vitré</option>
+                                    <option value="plein-bardage">Plein Bardage</option>
+                                </select>
+                            </div>
+                            
+                            <div class="detail-group">
+                                <div class="detail-label">Couleur</div>
+                                <select id="porteCouleur" class="detail-select">
+                                    <option value="">Sélectionnez une couleur</option>
+                                    <option value="blanc">Blanc</option>
+                                    <option value="noir">Noir</option>
+                                    <option value="marron">Marron</option>
+                                    <option value="gris-clair">Gris clair</option>
+                                    <option value="gris-fonce">Gris foncé</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Section Dimensions pour Porte -->
+                            <div class="dimensions-group">
+                                <div class="detail-label">Dimensions (H x L)</div>
+                                <div class="dimensions-inputs">
+                                    <div>
+                                        <div class="detail-label">Hauteur (H)</div>
+                                        <input type="number" id="porteDimensionH" class="dimension-input" placeholder="cm" min="1">
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Largeur (L)</div>
+                                        <input type="number" id="porteDimensionL" class="dimension-input" placeholder="cm" min="1">
+                                    </div>
+                                    <div>
+                                        <div class="detail-label">Quantité</div>
+                                        <input type="number" id="porteDimensionQty" class="dimension-input" value="1" min="1">
+                                    </div>
+                                    <button type="button" class="add-dimension-btn" id="addPorteDimension">Ajouter</button>
+                                </div>
+                                <div class="dimensions-list" id="porteDimensionsList"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Projetant -->
+                    <li class="product-item" data-product="Projetant" data-code="PROD-003">
+                        <span class="product-name">Projetant</span>
+                        <span class="product-code">PROD-003</span>
+                    </li>
+                    <div id="projetantDetails" class="product-details">
+                        <h4>Détails du Projetant</h4>
+                        <div class="detail-group">
+                            <div class="detail-label">Couleur</div>
+                            <select id="projetantCouleur" class="detail-select">
+                                <option value="">Sélectionnez une couleur</option>
+                                <option value="blanc">Blanc</option>
+                                <option value="noir">Noir</option>
+                                <option value="marron">Marron</option>
+                                <option value="gris-clair">Gris clair</option>
+                                <option value="gris-fonce">Gris foncé</option>
+                            </select>
+                        </div>
+                        
+                        <div class="detail-group">
+                            <div class="detail-label">Type de Vitre</div>
+                            <select id="projetantVitre" class="detail-select">
+                                <option value="">Sélectionnez un type de vitre</option>
+                                <option value="vitre-claire">Vitre Claire</option>
+                                <option value="vitre-antelio">Vitre Antelio</option>
+                                <option value="vitre-fumee">Vitre Fumée</option>
+                                <option value="vitre-cathedrale">Vitre Cathédrale</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Section Dimensions pour Projetant -->
+                        <div class="dimensions-group">
+                            <div class="detail-label">Dimensions (H x L)</div>
+                            <div class="dimensions-inputs">
+                                <div>
+                                    <div class="detail-label">Hauteur (H)</div>
+                                    <input type="number" id="projetantDimensionH" class="dimension-input" placeholder="cm" min="1">
+                                </div>
+                                <div>
+                                    <div class="detail-label">Largeur (L)</div>
+                                    <input type="number" id="projetantDimensionL" class="dimension-input" placeholder="cm" min="1">
+                                </div>
+                                <div>
+                                    <div class="detail-label">Quantité</div>
+                                    <input type="number" id="projetantDimensionQty" class="dimension-input" value="1" min="1">
+                                </div>
+                                <button type="button" class="add-dimension-btn" id="addProjetantDimension">Ajouter</button>
+                            </div>
+                            <div class="dimensions-list" id="projetantDimensionsList"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Inox -->
+                    <li class="product-item" data-product="Inox" data-code="PROD-004">
+                        <span class="product-name">Inox</span>
+                        <span class="product-code">PROD-004</span>
+                    </li>
+                    <div id="inoxDetails" class="product-details">
+                        <h4>Détails de l'Inox</h4>
+                        <div class="detail-group">
+                            <div class="detail-label">Type d'Inox</div>
+                            <select id="inoxType" class="detail-select">
+                                <option value="">Sélectionnez un type</option>
+                                <option value="misy-vato">Misy vato</option>
+                                <option value="tsotra">Tsotra</option>
+                            </select>
+                        </div>
+                        
+                        <div class="detail-group">
+                            <div class="detail-label">Couleur Vato</div>
+                            <select id="inoxCouleurVato" class="detail-select">
+                                <option value="">Sélectionnez une couleur</option>
+                                <option value="vato-mavo">Vato mavo</option>
+                                <option value="vato-mena">Vato mena</option>
+                                <option value="vato-fotsy">Vato fotsy</option>
+                                <option value="vato-maintso">Vato maintso</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Section Longueur pour Inox -->
+                        <div class="longueur-group">
+                            <div class="detail-label">Longueur</div>
+                            <div class="longueur-inputs">
+                                <div>
+                                    <div class="detail-label">Longueur (m)</div>
+                                    <input type="number" id="inoxLongueur" class="dimension-input" placeholder="mètres" min="0.1" step="0.1">
+                                </div>
+                                <div>
+                                    <div class="detail-label">Quantité</div>
+                                    <input type="number" id="inoxQty" class="dimension-input" value="1" min="1">
+                                </div>
+                                <button type="button" class="add-dimension-btn" id="addInoxDimension">Ajouter</button>
+                            </div>
+                            <div class="dimensions-list" id="inoxDimensionsList"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Autres produits -->
+                    <li class="product-item" data-product="Rideaux métallique" data-code="PROD-005">
+                        <span class="product-name">Rideaux métallique</span>
+                        <span class="product-code">PROD-005</span>
+                    </li>
+                    
+                    <li class="product-item" data-product="Vitrine" data-code="PROD-006">
+                        <span class="product-name">Vitrine</span>
+                        <span class="product-code">PROD-006</span>
+                    </li>
+                    
+                    <li class="product-item" data-product="Fixe" data-code="PROD-007">
+                        <span class="product-name">Fixe</span>
+                        <span class="product-code">PROD-007</span>
+                    </li>
+                </ul>
+            </section>
+            
+            <section class="order-section">
+                <h2>Nouvelle Commande</h2>
+                <div id="selectedProductInfo" class="selected-product" style="display: none;">
+                    <strong>Produit sélectionné : </strong>
+                    <span id="selectedProductName"></span>
+                    <span id="selectedProductCode"></span>
+                    <div id="selectedProductDetails"></div>
+                    <div id="selectedDimensions"></div>
+                </div>
+                
+                <form id="orderForm">
+                    <div class="form-group">
+                        <label for="clientName">Nom du Client</label>
+                        <input type="text" id="clientName" placeholder="Entrez le nom du client" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="quantity">Quantité totale</label>
+                        <input type="number" id="quantity" min="1" value="1" required readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Notes (optionnel)</label>
+                        <textarea id="notes" rows="3" placeholder="Ajoutez des notes ou des spécifications supplémentaires"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="submitBtn" disabled>Créer la Commande</button>
+                </form>
+            </section>
+        </div>
+        
+        <section class="recent-orders">
+            <h2>Commandes Récentes</h2>
+            <div class="order-item">
+                <div class="order-header">
+                    <span class="order-id">CMD-2023-001</span>
+                    <span class="order-date">15 Oct 2023</span>
+                </div>
+                <div class="order-details">
+                    <strong>Client:</strong> Martin Dubois<br>
+                    <strong>Produit:</strong> Fenêtre<br>
+                    <strong>Quantité:</strong> 2<br>
+                    <strong>Statut:</strong> En traitement
+                </div>
+            </div>
+            
+            <div class="order-item">
+                <div class="order-header">
+                    <span class="order-id">CMD-2023-002</span>
+                    <span class="order-date">12 Oct 2023</span>
+                </div>
+                <div class="order-details">
+                    <strong>Client:</strong> Sophie Leroy<br>
+                    <strong>Produit:</strong> Porte<br>
+                    <strong>Quantité:</strong> 1<br>
+                    <strong>Statut:</strong> Livrée
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>&copy; 2023 - Système de Gestion des Commandes</p>
+        </footer>
+    </div>
+
+    <script>
+        // Variables globales
+        let selectedProduct = null;
+        let selectedProductCode = null;
+        
+        // Variables pour Fenêtre
+        let selectedWindowType = null;
+        let selectedSubType = null;
+        let selectedCouleur = null;
+        let selectedVitre = null;
+        let fenetreDimensions = [];
+        
+        // Variables pour Porte
+        let selectedPorteType = null;
+        let selectedVantaux = null;
+        let selectedPorteForme = null;
+        let selectedPorteCouleur = null;
+        let porteDimensions = [];
+        
+        // Variables pour Projetant
+        let selectedProjetantCouleur = null;
+        let selectedProjetantVitre = null;
+        let projetantDimensions = [];
+        
+        // Variables pour Inox
+        let selectedInoxType = null;
+        let selectedInoxCouleurVato = null;
+        let inoxDimensions = [];
+
+        // ========== FONCTION MYSQL POUR WEBVIEW ==========
+        async function saveOrderToMySQL(orderData) {
+            try {
+                console.log('📤 Envoi des données à MySQL...');
+                
+                const response = await fetch('https://anja.wuaze.com/save_order.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(orderData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    console.log('✅ Commande enregistrée dans MySQL:', result.order_id);
+                } else {
+                    console.error('❌ Erreur MySQL:', result.message);
+                }
+            } catch (error) {
+                console.error('❌ Erreur réseau:', error);
+            }
+        }
+        // ========== FIN FONCTION MYSQL ==========
+
+        // Gestion de la sélection des produits
+        document.querySelectorAll('.product-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Retirer la sélection précédente
+                document.querySelectorAll('.product-item').forEach(product => {
+                    product.classList.remove('selected');
+                });
+                
+                // Masquer tous les détails de produits
+                document.querySelectorAll('.product-details').forEach(details => {
+                    details.style.display = 'none';
+                });
+                
+                // Ajouter la sélection actuelle
+                this.classList.add('selected');
+                
+                // Stocker les informations du produit sélectionné
+                selectedProduct = this.getAttribute('data-product');
+                selectedProductCode = this.getAttribute('data-code');
+                
+                // Afficher les détails selon le produit
+                if (selectedProduct === 'Fenêtre') {
+                    document.getElementById('fenetreDetails').style.display = 'block';
+                    resetFenetreDetails();
+                } else if (selectedProduct === 'Porte') {
+                    document.getElementById('porteDetails').style.display = 'block';
+                    resetPorteDetails();
+                } else if (selectedProduct === 'Projetant') {
+                    document.getElementById('projetantDetails').style.display = 'block';
+                    resetProjetantDetails();
+                } else if (selectedProduct === 'Inox') {
+                    document.getElementById('inoxDetails').style.display = 'block';
+                    resetInoxDetails();
+                }
+                
+                // Afficher le produit sélectionné dans le formulaire
+                document.getElementById('selectedProductInfo').style.display = 'block';
+                document.getElementById('selectedProductName').textContent = selectedProduct;
+                document.getElementById('selectedProductCode').textContent = ' (' + selectedProductCode + ')';
+                
+                // Mettre à jour les détails affichés
+                updateSelectedProductDetails();
+                
+                // Activer le bouton de soumission
+                updateSubmitButton();
+            });
+        });
+
+        // === GESTION FENÊTRE ===
+        document.getElementById('windowType').addEventListener('change', function() {
+            selectedWindowType = this.value;
+            selectedSubType = null;
+            selectedCouleur = null;
+            selectedVitre = null;
+            fenetreDimensions = [];
+            updateFenetreDimensionsList();
+            
+            document.getElementById('coulissanteDetails').style.display = 'none';
+            document.getElementById('ouvranteDetails').style.display = 'none';
+            
+            document.getElementById('coulissanteType').value = '';
+            document.getElementById('coulissanteCouleur').value = '';
+            document.getElementById('coulissanteVitre').value = '';
+            document.getElementById('ouvranteType').value = '';
+            
+            if (selectedWindowType === 'coulissante') {
+                document.getElementById('coulissanteDetails').style.display = 'block';
+            } else if (selectedWindowType === 'ouvrante') {
+                document.getElementById('ouvranteDetails').style.display = 'block';
+            }
+            
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('coulissanteType').addEventListener('change', function() {
+            selectedSubType = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('ouvranteType').addEventListener('change', function() {
+            selectedSubType = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('coulissanteCouleur').addEventListener('change', function() {
+            selectedCouleur = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('coulissanteVitre').addEventListener('change', function() {
+            selectedVitre = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('addFenetreDimension').addEventListener('click', function() {
+            const h = document.getElementById('fenetreDimensionH').value;
+            const l = document.getElementById('fenetreDimensionL').value;
+            const qty = document.getElementById('fenetreDimensionQty').value;
+            
+            if (h && l && qty) {
+                fenetreDimensions.push({
+                    h: parseInt(h),
+                    l: parseInt(l),
+                    qty: parseInt(qty)
+                });
+                
+                updateFenetreDimensionsList();
+                updateSelectedProductDetails();
+                updateSubmitButton();
+                
+                document.getElementById('fenetreDimensionH').value = '';
+                document.getElementById('fenetreDimensionL').value = '';
+                document.getElementById('fenetreDimensionQty').value = 1;
+            }
+        });
+
+        // === GESTION PORTE ===
+        document.getElementById('porteType').addEventListener('change', function() {
+            selectedPorteType = this.value;
+            selectedVantaux = null;
+            selectedPorteForme = null;
+            selectedPorteCouleur = null;
+            porteDimensions = [];
+            updatePorteDimensionsList();
+            
+            document.getElementById('porteOuvranteDetails').style.display = 'none';
+            
+            document.getElementById('porteVantaux').value = '';
+            document.getElementById('porteForme').value = '';
+            document.getElementById('porteCouleur').value = '';
+            
+            if (selectedPorteType === 'ouvrante') {
+                document.getElementById('porteOuvranteDetails').style.display = 'block';
+            }
+            
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('porteVantaux').addEventListener('change', function() {
+            selectedVantaux = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('porteForme').addEventListener('change', function() {
+            selectedPorteForme = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('porteCouleur').addEventListener('change', function() {
+            selectedPorteCouleur = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('addPorteDimension').addEventListener('click', function() {
+            const h = document.getElementById('porteDimensionH').value;
+            const l = document.getElementById('porteDimensionL').value;
+            const qty = document.getElementById('porteDimensionQty').value;
+            
+            if (h && l && qty) {
+                porteDimensions.push({
+                    h: parseInt(h),
+                    l: parseInt(l),
+                    qty: parseInt(qty)
+                });
+                
+                updatePorteDimensionsList();
+                updateSelectedProductDetails();
+                updateSubmitButton();
+                
+                document.getElementById('porteDimensionH').value = '';
+                document.getElementById('porteDimensionL').value = '';
+                document.getElementById('porteDimensionQty').value = 1;
+            }
+        });
+
+        // === GESTION PROJETANT ===
+        document.getElementById('projetantCouleur').addEventListener('change', function() {
+            selectedProjetantCouleur = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('projetantVitre').addEventListener('change', function() {
+            selectedProjetantVitre = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('addProjetantDimension').addEventListener('click', function() {
+            const h = document.getElementById('projetantDimensionH').value;
+            const l = document.getElementById('projetantDimensionL').value;
+            const qty = document.getElementById('projetantDimensionQty').value;
+            
+            if (h && l && qty) {
+                projetantDimensions.push({
+                    h: parseInt(h),
+                    l: parseInt(l),
+                    qty: parseInt(qty)
+                });
+                
+                updateProjetantDimensionsList();
+                updateSelectedProductDetails();
+                updateSubmitButton();
+                
+                document.getElementById('projetantDimensionH').value = '';
+                document.getElementById('projetantDimensionL').value = '';
+                document.getElementById('projetantDimensionQty').value = 1;
+            }
+        });
+
+        // === GESTION INOX ===
+        document.getElementById('inoxType').addEventListener('change', function() {
+            selectedInoxType = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('inoxCouleurVato').addEventListener('change', function() {
+            selectedInoxCouleurVato = this.value;
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        });
+
+        document.getElementById('addInoxDimension').addEventListener('click', function() {
+            const longueur = document.getElementById('inoxLongueur').value;
+            const qty = document.getElementById('inoxQty').value;
+            
+            if (longueur && qty) {
+                inoxDimensions.push({
+                    longueur: parseFloat(longueur),
+                    qty: parseInt(qty)
+                });
+                
+                updateInoxDimensionsList();
+                updateSelectedProductDetails();
+                updateSubmitButton();
+                
+                document.getElementById('inoxLongueur').value = '';
+                document.getElementById('inoxQty').value = 1;
+            }
+        });
+
+        // === FONCTIONS DE MISE À JOUR DES LISTES ===
+        function updateFenetreDimensionsList() {
+            const list = document.getElementById('fenetreDimensionsList');
+            updateDimensionsList(fenetreDimensions, list);
+        }
+
+        function updatePorteDimensionsList() {
+            const list = document.getElementById('porteDimensionsList');
+            updateDimensionsList(porteDimensions, list);
+        }
+
+        function updateProjetantDimensionsList() {
+            const list = document.getElementById('projetantDimensionsList');
+            updateDimensionsList(projetantDimensions, list);
+        }
+
+        function updateInoxDimensionsList() {
+            const list = document.getElementById('inoxDimensionsList');
+            let total = 0;
+            let html = '';
+            
+            inoxDimensions.forEach((dim, index) => {
+                total += dim.qty;
+                html += `
+                    <div class="dimension-item">
+                        <span>${dim.longueur}m - Qty: ${dim.qty}</span>
+                        <span class="remove-dimension" onclick="removeInoxDimension(${index})">×</span>
+                    </div>
+                `;
+            });
+            
+            list.innerHTML = html;
+            updateTotalQuantity();
+        }
+
+        function updateDimensionsList(dimensionsArray, listElement) {
+            let total = 0;
+            let html = '';
+            
+            dimensionsArray.forEach((dim, index) => {
+                total += dim.qty;
+                html += `
+                    <div class="dimension-item">
+                        <span>${dim.h}cm x ${dim.l}cm - Qty: ${dim.qty}</span>
+                        <span class="remove-dimension" onclick="removeDimension(${index}, '${selectedProduct}')">×</span>
+                    </div>
+                `;
+            });
+            
+            listElement.innerHTML = html;
+            updateTotalQuantity();
+        }
+
+        function updateTotalQuantity() {
+            let total = 0;
+            
+            if (selectedProduct === 'Fenêtre') {
+                fenetreDimensions.forEach(dim => total += dim.qty);
+            } else if (selectedProduct === 'Porte') {
+                porteDimensions.forEach(dim => total += dim.qty);
+            } else if (selectedProduct === 'Projetant') {
+                projetantDimensions.forEach(dim => total += dim.qty);
+            } else if (selectedProduct === 'Inox') {
+                inoxDimensions.forEach(dim => total += dim.qty);
+            }
+            
+            document.getElementById('quantity').value = total;
+        }
+
+        // === FONCTIONS DE SUPPRESSION ===
+        function removeDimension(index, productType) {
+            if (productType === 'Fenêtre') {
+                fenetreDimensions.splice(index, 1);
+                updateFenetreDimensionsList();
+            } else if (productType === 'Porte') {
+                porteDimensions.splice(index, 1);
+                updatePorteDimensionsList();
+            } else if (productType === 'Projetant') {
+                projetantDimensions.splice(index, 1);
+                updateProjetantDimensionsList();
+            }
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        }
+
+        function removeInoxDimension(index) {
+            inoxDimensions.splice(index, 1);
+            updateInoxDimensionsList();
+            updateSelectedProductDetails();
+            updateSubmitButton();
+        }
+
+        // === FONCTIONS DE RÉINITIALISATION ===
+        function resetFenetreDetails() {
+            document.getElementById('windowType').value = '';
+            document.getElementById('coulissanteType').value = '';
+            document.getElementById('coulissanteCouleur').value = '';
+            document.getElementById('coulissanteVitre').value = '';
+            document.getElementById('ouvranteType').value = '';
+            document.getElementById('fenetreDimensionH').value = '';
+            document.getElementById('fenetreDimensionL').value = '';
+            document.getElementById('fenetreDimensionQty').value = 1;
+            document.getElementById('coulissanteDetails').style.display = 'none';
+            document.getElementById('ouvranteDetails').style.display = 'none';
+            fenetreDimensions = [];
+            updateFenetreDimensionsList();
+            
+            selectedWindowType = null;
+            selectedSubType = null;
+            selectedCouleur = null;
+            selectedVitre = null;
+        }
+
+        function resetPorteDetails() {
+            document.getElementById('porteType').value = '';
+            document.getElementById('porteVantaux').value = '';
+            document.getElementById('porteForme').value = '';
+            document.getElementById('porteCouleur').value = '';
+            document.getElementById('porteDimensionH').value = '';
+            document.getElementById('porteDimensionL').value = '';
+            document.getElementById('porteDimensionQty').value = 1;
+            document.getElementById('porteOuvranteDetails').style.display = 'none';
+            porteDimensions = [];
+            updatePorteDimensionsList();
+            
+            selectedPorteType = null;
+            selectedVantaux = null;
+            selectedPorteForme = null;
+            selectedPorteCouleur = null;
+        }
+
+        function resetProjetantDetails() {
+            document.getElementById('projetantCouleur').value = '';
+            document.getElementById('projetantVitre').value = '';
+            document.getElementById('projetantDimensionH').value = '';
+            document.getElementById('projetantDimensionL').value = '';
+            document.getElementById('projetantDimensionQty').value = 1;
+            projetantDimensions = [];
+            updateProjetantDimensionsList();
+            
+            selectedProjetantCouleur = null;
+            selectedProjetantVitre = null;
+        }
+
+        function resetInoxDetails() {
+            document.getElementById('inoxType').value = '';
+            document.getElementById('inoxCouleurVato').value = '';
+            document.getElementById('inoxLongueur').value = '';
+            document.getElementById('inoxQty').value = 1;
+            inoxDimensions = [];
+            updateInoxDimensionsList();
+            
+            selectedInoxType = null;
+            selectedInoxCouleurVato = null;
+        }
+
+        // === FONCTION DE MISE À JOUR DES DÉTAILS AFFICHÉS ===
+        function updateSelectedProductDetails() {
+            const detailsContainer = document.getElementById('selectedProductDetails');
+            const dimensionsContainer = document.getElementById('selectedDimensions');
+            let detailsText = '';
+            let dimensionsText = '';
+            
+            if (selectedProduct === 'Fenêtre') {
+                if (selectedWindowType === 'coulissante') {
+                    if (selectedSubType) {
+                        let typeText = '';
+                        if (selectedSubType === 'promotion') typeText = 'Coulissante Promotion';
+                        else if (selectedSubType === '2em-choix') typeText = 'Coulissante 2ème Choix';
+                        else if (selectedSubType === '1er-choix') typeText = 'Coulissante 1er Choix';
+                        
+                        detailsText = ` - ${typeText}`;
+                        
+                        if (selectedCouleur) {
+                            let couleurText = getCouleurText(selectedCouleur);
+                            detailsText += `, ${couleurText}`;
+                        }
+                        
+                        if (selectedVitre) {
+                            let vitreText = getVitreText(selectedVitre);
+                            detailsText += `, ${vitreText}`;
+                        }
+                    }
+                } else if (selectedWindowType === 'ouvrante' && selectedSubType) {
+                    detailsText = ' - Ouvrante T45';
+                }
+                
+                if (fenetreDimensions.length > 0) {
+                    dimensionsText = '<strong>Dimensions:</strong><br>';
+                    fenetreDimensions.forEach(dim => {
+                        dimensionsText += `• ${dim.h}cm x ${dim.l}cm - Qty: ${dim.qty}<br>`;
+                    });
+                }
+            } else if (selectedProduct === 'Porte') {
+                if (selectedPorteType === 'ouvrante') {
+                    detailsText = ' - Ouvrante';
+                    
+                    if (selectedVantaux) {
+                        detailsText += `, ${selectedVantaux} Vantail${selectedVantaux > 1 ? 'x' : ''}`;
+                    }
+                    
+                    if (selectedPorteForme) {
+                        let formeText = '';
+                        if (selectedPorteForme === 'plein-vitre') formeText = 'Plein Vitre';
+                        else if (selectedPorteForme === 'demi-vitre') formeText = 'Demi Vitré';
+                        else if (selectedPorteForme === 'plein-bardage') formeText = 'Plein Bardage';
+                        detailsText += `, ${formeText}`;
+                    }
+                    
+                    if (selectedPorteCouleur) {
+                        let couleurText = getCouleurText(selectedPorteCouleur);
+                        detailsText += `, ${couleurText}`;
+                    }
+                } else if (selectedPorteType === 'coulissante') {
+                    detailsText = ' - Coulissante';
+                }
+                
+                if (porteDimensions.length > 0) {
+                    dimensionsText = '<strong>Dimensions:</strong><br>';
+                    porteDimensions.forEach(dim => {
+                        dimensionsText += `• ${dim.h}cm x ${dim.l}cm - Qty: ${dim.qty}<br>`;
+                    });
+                }
+            } else if (selectedProduct === 'Projetant') {
+                if (selectedProjetantCouleur) {
+                    detailsText += ` - ${getCouleurText(selectedProjetantCouleur)}`;
+                }
+                
+                if (selectedProjetantVitre) {
+                    detailsText += `, ${getVitreText(selectedProjetantVitre)}`;
+                }
+                
+                if (projetantDimensions.length > 0) {
+                    dimensionsText = '<strong>Dimensions:</strong><br>';
+                    projetantDimensions.forEach(dim => {
+                        dimensionsText += `• ${dim.h}cm x ${dim.l}cm - Qty: ${dim.qty}<br>`;
+                    });
+                }
+            } else if (selectedProduct === 'Inox') {
+                if (selectedInoxType) {
+                    let typeText = selectedInoxType === 'misy-vato' ? 'Misy vato' : 'Tsotra';
+                    detailsText += ` - ${typeText}`;
+                }
+                
+                if (selectedInoxCouleurVato) {
+                    let couleurText = '';
+                    switch(selectedInoxCouleurVato) {
+                        case 'vato-mavo': couleurText = 'Vato mavo'; break;
+                        case 'vato-mena': couleurText = 'Vato mena'; break;
+                        case 'vato-fotsy': couleurText = 'Vato fotsy'; break;
+                        case 'vato-maintso': couleurText = 'Vato maintso'; break;
+                    }
+                    detailsText += `, ${couleurText}`;
+                }
+                
+                if (inoxDimensions.length > 0) {
+                    dimensionsText = '<strong>Longueurs:</strong><br>';
+                    inoxDimensions.forEach(dim => {
+                        dimensionsText += `• ${dim.longueur}m - Qty: ${dim.qty}<br>`;
+                    });
+                }
+            }
+            
+            detailsContainer.textContent = detailsText;
+            dimensionsContainer.innerHTML = dimensionsText;
+        }
+
+        // === FONCTION DE VALIDATION ===
+        function updateSubmitButton() {
+            const clientName = document.getElementById('clientName').value;
+            let canSubmit = selectedProduct && clientName;
+            
+            if (selectedProduct === 'Fenêtre') {
+                canSubmit = canSubmit && selectedWindowType && selectedSubType && fenetreDimensions.length > 0;
+                if (selectedWindowType === 'coulissante') {
+                    canSubmit = canSubmit && selectedCouleur && selectedVitre;
+                }
+            } else if (selectedProduct === 'Porte') {
+                canSubmit = canSubmit && selectedPorteType && porteDimensions.length > 0;
+                if (selectedPorteType === 'ouvrante') {
+                    canSubmit = canSubmit && selectedVantaux && selectedPorteForme && selectedPorteCouleur;
+                }
+            } else if (selectedProduct === 'Projetant') {
+                canSubmit = canSubmit && selectedProjetantCouleur && selectedProjetantVitre && projetantDimensions.length > 0;
+            } else if (selectedProduct === 'Inox') {
+                canSubmit = canSubmit && selectedInoxType && selectedInoxCouleurVato && inoxDimensions.length > 0;
+            }
+            
+            document.getElementById('submitBtn').disabled = !canSubmit;
+        }
+
+        // Écouter les changements dans le nom du client
+        document.getElementById('clientName').addEventListener('input', updateSubmitButton);
+
+        // === SOUMISSION DU FORMULAIRE ===
+        document.getElementById('orderForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            if (!selectedProduct) {
+                alert('Veuillez sélectionner un produit dans la liste');
+                return;
+            }
+            
+            const clientName = document.getElementById('clientName').value;
+            const quantity = document.getElementById('quantity').value;
+            const notes = document.getElementById('notes').value;
+            
+            const orderId = 'CMD-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 900);
+            
+            let productDetails = `${selectedProduct} (${selectedProductCode})`;
+            let dimensionsDetails = '';
+            
+            if (selectedProduct === 'Fenêtre') {
+                if (selectedWindowType === 'coulissante' && selectedSubType && selectedCouleur && selectedVitre) {
+                    let typeText = selectedSubType === 'promotion' ? 'Coulissante Promotion' :
+                                 selectedSubType === '2em-choix' ? 'Coulissante 2ème Choix' : 'Coulissante 1er Choix';
+                    
+                    productDetails += ` - ${typeText}, ${getCouleurText(selectedCouleur)}, ${getVitreText(selectedVitre)}`;
+                } else if (selectedWindowType === 'ouvrante' && selectedSubType) {
+                    productDetails += ' - Ouvrante T45';
+                }
+                
+                if (fenetreDimensions.length > 0) {
+                    dimensionsDetails = '<br><strong>Dimensions:</strong><br>';
+                    fenetreDimensions.forEach(dim => {
+                        dimensionsDetails += `• ${dim.h}cm x ${dim.l}cm - Qty: ${dim.qty}<br>`;
+                    });
+                }
+            } else if (selectedProduct === 'Porte') {
+                if (selectedPorteType === 'ouvrante') {
+                    let formeText = '';
+                    if (selectedPorteForme === 'plein-vitre') formeText = 'Plein Vitre';
+                    else if (selectedPorteForme === 'demi-vitre') formeText = 'Demi Vitré';
+                    else if (selectedPorteForme === 'plein-bardage') formeText = 'Plein Bardage';
+                    
+                    productDetails += ` - Ouvrante, ${selectedVantaux} Vantail${selectedVantaux > 1 ? 'x' : ''}, ${formeText}, ${getCouleurText(selectedPorteCouleur)}`;
+                } else if (selectedPorteType === 'coulissante') {
+                    productDetails += ' - Coulissante';
+                }
+                
+                if (porteDimensions.length > 0) {
+                    dimensionsDetails = '<br><strong>Dimensions:</strong><br>';
+                    porteDimensions.forEach(dim => {
+                        dimensionsDetails += `• ${dim.h}cm x ${dim.l}cm - Qty: ${dim.qty}<br>`;
+                    });
+                }
+            } else if (selectedProduct === 'Projetant') {
+                productDetails += ` - ${getCouleurText(selectedProjetantCouleur)}, ${getVitreText(selectedProjetantVitre)}`;
+                
+                if (projetantDimensions.length > 0) {
+                    dimensionsDetails = '<br><strong>Dimensions:</strong><br>';
+                    projetantDimensions.forEach(dim => {
+                        dimensionsDetails += `• ${dim.h}cm x ${dim.l}cm - Qty: ${dim.qty}<br>`;
+                    });
+                }
+            } else if (selectedProduct === 'Inox') {
+                let typeText = selectedInoxType === 'misy-vato' ? 'Misy vato' : 'Tsotra';
+                let couleurText = '';
+                switch(selectedInoxCouleurVato) {
+                    case 'vato-mavo': couleurText = 'Vato mavo'; break;
+                    case 'vato-mena': couleurText = 'Vato mena'; break;
+                    case 'vato-fotsy': couleurText = 'Vato fotsy'; break;
+                    case 'vato-maintso': couleurText = 'Vato maintso'; break;
+                }
+                productDetails += ` - ${typeText}, ${couleurText}`;
+                
+                if (inoxDimensions.length > 0) {
+                    dimensionsDetails = '<br><strong>Longueurs:</strong><br>';
+                    inoxDimensions.forEach(dim => {
+                        dimensionsDetails += `• ${dim.longueur}m - Qty: ${dim.qty}<br>`;
+                    });
+                }
+            }
+
+            // ========== AJOUT POUR MYSQL ==========
+            // Préparer les données pour MySQL
+            const orderData = {
+                order_id: orderId,
+                client_name: clientName,
+                product_name: selectedProduct,
+                product_code: selectedProductCode,
+                product_details: productDetails,
+                dimensions: dimensionsDetails,
+                total_quantity: parseInt(quantity),
+                notes: notes || 'Aucune'
+            };
+
+            // Appel asynchrone à MySQL
+            saveOrderToMySQL(orderData);
+            // ========== FIN AJOUT MYSQL ==========
+
+            const ordersContainer = document.querySelector('.recent-orders');
+            const newOrder = document.createElement('div');
+            newOrder.className = 'order-item';
+            newOrder.innerHTML = `
+                <div class="order-header">
+                    <span class="order-id">${orderId}</span>
+                    <span class="order-date">${new Date().toLocaleDateString('fr-FR')}</span>
+                </div>
+                <div class="order-details">
+                    <strong>Client:</strong> ${clientName}<br>
+                    <strong>Produit:</strong> ${productDetails}<br>
+                    <strong>Quantité totale:</strong> ${quantity}${dimensionsDetails}
+                    <strong>Notes:</strong> ${notes || 'Aucune'}<br>
+                    <strong>Statut:</strong> Nouvelle commande
+                </div>
+            `;
+            
+            ordersContainer.insertBefore(newOrder, ordersContainer.querySelector('.order-item'));
+            
+            // Réinitialiser le formulaire
+            document.getElementById('orderForm').reset();
+            document.getElementById('quantity').value = 1;
+            document.getElementById('selectedProductInfo').style.display = 'none';
+            document.getElementById('submitBtn').disabled = true;
+            
+            // Masquer les détails et désélectionner le produit
+            document.querySelectorAll('.product-item').forEach(product => {
+                product.classList.remove('selected');
+            });
+            document.querySelectorAll('.product-details').forEach(details => {
+                details.style.display = 'none';
+            });
+            
+            // Réinitialiser toutes les variables
+            resetFenetreDetails();
+            resetPorteDetails();
+            resetProjetantDetails();
+            resetInoxDetails();
+            
+            alert(`Commande créée avec succès!\nID de commande: ${orderId}`);
+        });
+
+        // === FONCTIONS UTILITAIRES ===
+        function getCouleurText(couleur) {
+            switch(couleur) {
+                case 'blanc': return 'Blanc';
+                case 'noir': return 'Noir';
+                case 'marron': return 'Marron';
+                case 'gris-clair': return 'Gris clair';
+                case 'gris-fonce': return 'Gris foncé';
+                default: return '';
+            }
+        }
+
+        function getVitreText(vitre) {
+            switch(vitre) {
+                case 'vitre-claire': return 'Vitre Claire';
+                case 'vitre-antelio': return 'Vitre Antelio';
+                case 'vitre-fumee': return 'Vitre Fumée';
+                case 'vitre-cathedrale': return 'Vitre Cathédrale';
+                default: return '';
+            }
+        }
+    </script>
+</body>
+</html>
